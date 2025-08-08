@@ -1,0 +1,591 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="LastInvoice" language="groovy" printOrder="Horizontal" columnDirection="RTL" pageWidth="400" pageHeight="842" columnWidth="380" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" uuid="1c5d7af1-7aa7-4389-81ec-1039776bcbed">
+	<property name="ireport.zoom" value="1.610510000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="constantId" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="invoiceId" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="driverName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+    bakery_invoice.id AS bakery_invoice_id,
+    bakery_invoice.customer_id AS bakery_invoice_customer_id,
+    bakery_invoice.day_model_id AS bakery_invoice_day_model_id,
+    bakery_invoice.total AS bakery_invoice_total,
+    bakery_invoice.carNumber AS bakery_invoice_carNumber,
+    bakery_invoice.destination AS bakery_invoice_destination,
+    bakery_invoice.created_by AS bakery_invoice_created_by,
+    bakery_invoice.created_date AS bakery_invoice_created_date,
+    bakery_invoice.updated_by AS bakery_invoice_updated_by,
+    bakery_invoice.updated_date AS bakery_invoice_updated_date,
+    bakery_invoice.state AS bakery_invoice_state,
+    invoice_item.id AS invoice_item_id,
+    invoice_item.statement_id AS invoice_item_statement_id,
+    invoice_item.bakery_invoice_id AS invoice_item_bakery_invoice_id,
+invoice_item.count AS invoice_item_count,
+invoice_item.`weight` AS invoice_item_weight,
+-- For count
+CASE
+    WHEN invoice_item.count = 0 THEN ''
+    WHEN ROUND(invoice_item.count, 3) = FLOOR(invoice_item.count)
+        THEN CAST(FLOOR(invoice_item.count) AS CHAR)
+    ELSE
+        TRIM(TRAILING '.' FROM
+            TRIM(TRAILING '0' FROM
+                FORMAT(invoice_item.count, 3)
+            )
+        )
+END AS invoice_item_count_formatted,
+
+-- For weight
+CASE
+    WHEN invoice_item.weight = 0 THEN ''
+    WHEN ROUND(invoice_item.weight, 3) = FLOOR(invoice_item.weight)
+        THEN CAST(FLOOR(invoice_item.weight) AS CHAR)
+    ELSE
+        TRIM(TRAILING '.' FROM
+            TRIM(TRAILING '0' FROM
+                FORMAT(invoice_item.weight, 3)
+            )
+        )
+END AS invoice_item_weight_formatted,
+    invoice_item.rowTotal AS invoice_item_rowTotal,
+CAST(FLOOR(invoice_item.rowTotal) AS SIGNED) AS invoice_item_rowTotal_integer,
+TRIM(TRAILING '0' FROM
+    SUBSTRING_INDEX(
+        FORMAT(invoice_item.rowTotal, 3),
+        '.',
+        -1
+    )
+) AS invoice_item_rowTotal_decimal_digits,
+    inv_statement.id AS inv_statement_id,
+    inv_statement.name AS inv_statement_name,
+    inv_statement.price AS inv_statement_price,
+    inv_statement.created_date AS inv_statement_created_date,
+    customer.id AS customer_id,
+    customer.customerType AS customer_customerType,
+    user.id AS user_id,
+    user.name AS user_name,
+    user.address AS user_address,
+    user.phone AS user_phone,
+    constants.value AS constants_value,
+    constants.id AS constants_id,
+    driver_user.name AS driver_name,
+    bakery_invoice.written_total AS bakery_invoice_written_total,
+    bakery_invoice.invoice_day_count AS bakery_iinvoice_day_count
+FROM
+    bakery_invoice bakery_invoice
+    INNER JOIN invoice_item invoice_item ON bakery_invoice.id = invoice_item.bakery_invoice_id
+    INNER JOIN inv_statement inv_statement ON invoice_item.statement_id = inv_statement.id
+    INNER JOIN customer customer ON bakery_invoice.customer_id = customer.id
+    INNER JOIN user user ON customer.id = user.id
+    LEFT JOIN user driver_user ON bakery_invoice.driver_id = driver_user.id
+    INNER JOIN constants ON constants.id = $P{constantId}
+WHERE
+    bakery_invoice.id = $P{invoiceId}]]>
+	</queryString>
+	<field name="bakery_invoice_id" class="java.lang.Long"/>
+	<field name="bakery_invoice_customer_id" class="java.lang.Integer"/>
+	<field name="bakery_invoice_day_model_id" class="java.lang.Long"/>
+	<field name="bakery_invoice_total" class="java.lang.Double"/>
+	<field name="bakery_invoice_carNumber" class="java.lang.String"/>
+	<field name="bakery_invoice_destination" class="java.lang.String"/>
+	<field name="bakery_invoice_created_by" class="java.lang.String"/>
+	<field name="bakery_invoice_created_date" class="java.sql.Timestamp"/>
+	<field name="bakery_invoice_updated_by" class="java.lang.String"/>
+	<field name="bakery_invoice_updated_date" class="java.sql.Timestamp"/>
+	<field name="bakery_invoice_state" class="java.lang.Boolean"/>
+	<field name="invoice_item_id" class="java.lang.Long"/>
+	<field name="invoice_item_statement_id" class="java.lang.Integer"/>
+	<field name="invoice_item_bakery_invoice_id" class="java.lang.Long"/>
+	<field name="invoice_item_count" class="java.lang.Double"/>
+	<field name="invoice_item_weight" class="java.lang.Double"/>
+	<field name="invoice_item_count_formatted" class="java.lang.String"/>
+	<field name="invoice_item_weight_formatted" class="java.lang.String"/>
+	<field name="invoice_item_rowTotal" class="java.lang.Double"/>
+	<field name="invoice_item_rowTotal_integer" class="java.lang.Long"/>
+	<field name="invoice_item_rowTotal_decimal_digits" class="java.lang.String"/>
+	<field name="inv_statement_id" class="java.lang.Integer"/>
+	<field name="inv_statement_name" class="java.lang.String"/>
+	<field name="inv_statement_price" class="java.lang.Double"/>
+	<field name="inv_statement_created_date" class="java.sql.Timestamp"/>
+	<field name="customer_id" class="java.lang.Integer"/>
+	<field name="customer_customerType" class="java.lang.String"/>
+	<field name="user_id" class="java.lang.Integer"/>
+	<field name="user_name" class="java.lang.String"/>
+	<field name="user_address" class="java.lang.String"/>
+	<field name="user_phone" class="java.lang.String"/>
+	<field name="constants_value" class="java.lang.String"/>
+	<field name="constants_id" class="java.lang.Integer"/>
+	<field name="driver_name" class="java.lang.String"/>
+	<field name="bakery_invoice_written_total" class="java.lang.String"/>
+	<field name="bakery_iinvoice_day_count" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="69" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement x="86" y="49" width="116" height="14" uuid="f4bce268-b8aa-4619-88b5-9ff89ce50b6d"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{constants_value}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="2" y="30" width="378" height="19" uuid="46aa8d75-5fa9-462a-b580-7192f1400cd5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="15" isBold="true"/>
+				</textElement>
+				<text><![CDATA[طموه الجيزة]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="380" height="30" backcolor="#666666" uuid="bf37ba7f-f9bd-4c33-9d2d-f8d727a1b340"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="18" isBold="true" pdfFontName="Amiri-Regular.ttf"/>
+				</textElement>
+				<text><![CDATA[شركة المطاحن المتحدة طموه]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="202" y="49" width="24" height="14" uuid="216707d2-1954-4571-8dd4-098b8edd4874"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ت/]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="138" splitType="Stretch">
+			<line>
+				<reportElement x="2" y="0" width="378" height="1" uuid="390c9036-2351-461f-9dbe-ba6971d9a21e"/>
+			</line>
+			<staticText>
+				<reportElement mode="Opaque" x="219" y="100" width="73" height="14" backcolor="#999999" uuid="4846e02e-c2c5-4c92-a195-0a4a57560a76"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[تحريرا في]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="27" y="72" width="100" height="14" uuid="a4ffc8fb-b86d-48c7-90c5-9cc09d8f7979"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{invoiceId}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="38" y="100" width="164" height="14" uuid="150ea98a-e4e3-4d8c-a96a-6adaad7da69b"/>
+				<box rightPadding="1">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bakery_invoice_updated_date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="38" y="118" width="164" height="20" uuid="c054b2d2-36d3-49c0-9f20-83439329f025"/>
+				<box rightPadding="1">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{user_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="219" y="32" width="53" height="14" backcolor="#999999" uuid="41c78c21-c978-4bbe-8057-8724ccba50a7"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[رقم السيارة]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="29" y="32" width="173" height="14" uuid="a2e88451-d54d-4a1a-a585-820493d7e9b1"/>
+				<box rightPadding="1">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bakery_invoice_carNumber}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="219" y="11" width="53" height="14" backcolor="#999999" uuid="4f818112-c69b-410e-ab82-b4b3fe38e602"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[الجهة]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="29" y="11" width="173" height="14" uuid="123f1415-f958-45a9-82d9-2e968a55d21d"/>
+				<box rightPadding="1">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bakery_invoice_destination}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="1" y="72" width="19" height="14" backcolor="#FFFFFF" uuid="72359b39-8426-4288-a993-90b808fad6c5"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SN:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="219" y="118" width="73" height="20" backcolor="#999999" uuid="dd75a545-c873-4811-8357-3a6ecefe29b0"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[المطلوب من السيد]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="272" y="72" width="53" height="14" backcolor="#999999" uuid="7a36d572-8d1f-43c3-898d-af813536d1c8"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[رقم الفاتورة]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="219" y="48" width="53" height="14" backcolor="#999999" uuid="98f08b2d-de11-4552-9f96-cac559058b43"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[السائق]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="29" y="48" width="173" height="14" uuid="6b23e3c9-1f37-4b77-b2ae-6340a3efa06b"/>
+				<box rightPadding="1">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{driver_name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="167" y="72" width="93" height="14" uuid="1e7674d4-38f0-4ec4-96e6-3b5f6195cca9"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bakery_iinvoice_day_count}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="304" y="48" width="53" height="14" backcolor="#999999" uuid="a782deed-fdc3-4fdb-832d-8aa1cc9ab651"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[متعهد]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="52" splitType="Stretch">
+			<staticText>
+				<reportElement x="194" y="0" width="186" height="52" uuid="989a7332-ca21-4c0c-a186-0c3d528e847f"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[البيان]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="145" y="0" width="49" height="52" uuid="93664eb5-7b1f-4c3c-ad07-6d62295179b5"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[العدد]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="81" y="0" width="64" height="52" uuid="aba9d676-961b-41de-b4d1-eecda2a3991b"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[الوزن]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="81" height="22" uuid="430c6899-8d73-43ff-b1be-80cb340e65a6"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[السعر]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="22" width="38" height="30" uuid="b0e944f5-682e-475a-9fef-91e7d4744cc6"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ج]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="38" y="22" width="43" height="30" uuid="4adfd6fb-0ed0-4f96-8adf-9411cdce242c"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ق]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="35" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="145" y="0" width="49" height="35" backcolor="#CCCCCC" uuid="737d60e5-6be2-495e-b9fb-a7d67794e12a"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{invoice_item_count_formatted}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="194" y="0" width="186" height="35" backcolor="#999999" uuid="6b37e993-4dc0-426f-8f98-b2af9bd2025f"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{inv_statement_name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="81" y="0" width="64" height="35" backcolor="#CCCCCC" uuid="f78a0199-9b7e-4424-8989-5f22fc7e951a"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{invoice_item_weight_formatted}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="38" height="35" backcolor="#CCCCCC" uuid="439a8a18-3fc8-43e8-8875-b937180c427e"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{invoice_item_rowTotal_integer}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="38" y="0" width="43" height="35" backcolor="#CCCCCC" uuid="b187b4ec-cd8a-40d7-8a97-9af03ebc6cf7"/>
+				<box>
+					<pen lineWidth="0.75"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{invoice_item_rowTotal_decimal_digits}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="127" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="44" width="375" height="27" uuid="8d1f037d-57de-4fa7-a19c-49a745700e58"/>
+				<box rightPadding="1"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="styled">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bakery_invoice_written_total}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="0" width="194" height="44" uuid="f99c47ea-ea5e-4c38-b73d-d93dd9728842"/>
+				<box rightPadding="1">
+					<pen lineWidth="1.0" lineStyle="Double"/>
+					<topPen lineWidth="1.0" lineStyle="Double"/>
+					<leftPen lineWidth="1.0" lineStyle="Double"/>
+					<bottomPen lineWidth="1.0" lineStyle="Double"/>
+					<rightPen lineWidth="1.0" lineStyle="Double"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bakery_invoice_total}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="194" y="0" width="186" height="44" backcolor="#999999" uuid="e3224dc6-be65-4053-95f2-a4ae1b639000"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[الاجمالي]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="108" width="375" height="19" uuid="8e3f6db7-ffff-4f4c-bcad-28fba7bf272b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isItalic="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[@Mo_Software : 01069911181]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>
